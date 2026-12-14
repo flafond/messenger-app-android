@@ -2,6 +2,42 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Goal
+
+In this context Mesibo Messenger (MM) is not an actual project so much as a vehicle to explore
+the Espresso testing library and demonstrate the ability to use it at a proficient level. So we
+also aren't attempting to build a full test suite, just demonstrate we can cover the important
+functionality.
+
+The backend for this project is cloned at `..\messenger-app-backend`. There's no particular reason
+to use it directly unless it's easier; otherwise we can just mock out the little parts we need. In
+that case we'll just use it as a reference.
+
+We want to make use of the functionality we can from:
+[Espresso basics](https://developer.android.com/training/testing/espresso/basics):
+
+* ViewMatchers - implement the `Matcher<? super View>` interface (passed to `onView()`)
+* ViewActions - `ViewAction` objects passed to `ViewInteraction.perform()` (e.g. `click()`)
+* ViewAssertions - `ViewAssertion` objects passed to `ViewInteraction.check()`
+* AdapterViews - special type of widget that loads its data dynamically from an Adapter. The most
+  common example of an `AdapterView` is `ListView`. Espresso handles this by providing a separate
+  `onData()` entry point.
+
+Heed these notes from the page:
+
+* **Note:** Do not put "assertions" into the `onView()` argument. Instead, clearly specify what you
+  are checking inside the check block.
+* **Note:** Be sure to pay attention to the difference between asserting that a view is not displayed
+  and asserting that a view is not present in the view hierarchy.
+* Note: You may choose to bypass the `onData()` loading action for items in adapter views that are
+  initially displayed on screen because they are already loaded. However, it is safer to always use
+  `onData()`.
+
+All of these may not apply to MM, but the those that do we should exercise.
+
+Follow best practices for making tests stable (not flaky), well organized to allow re-use and easy
+to maintain. Code layout will follow Espresso best practices. 
+
 ## What this is
 
 Mesibo Messenger for Android: a single-module (`:app`) Java app providing chat, calls and conferencing on top of the closed-source mesibo SDKs. The Kotlin, iOS, web and Flutter versions and the backend live in separate repos (linked in `README.md`). Setup and customization tutorial: https://docs.mesibo.com/tutorials/open-source-whatsapp-clone/
@@ -19,14 +55,24 @@ $env:JAVA_HOME = "C:\Users\frank\.jdks\jbr-21.0.11"
 
 - **Do not use Android Studio's bundled JDK** (`C:\Program Files\Android\Android Studio\jbr`, JDK 25). Gradle 8.7 / AGP 8.5.0 predate it: compiling works, but `lintAnalyze*` tasks crash with only the version string (`> 25.0.4.1`) as the error.
 - **Lint currently fails on one real error** (`NewApi` in `BackupRestore.java`); it is tracked in `issues.md` and deliberately not fixed yet. Expect `lintDebug` and `build` to fail until it is.
-- **There are no tests**: no `src/test` or `src/androidTest`, and no test dependencies in `app/build.gradle`.
+- **Tests**: Espresso UI tests only, in `app/src/androidTest` (no unit tests). Run with
+  `.\gradlew.bat connectedDebugAndroidTest` (needs a device/emulator); report in
+  `app/build/reports/androidTests/connected/`. They run under the Test Orchestrator with
+  `clearPackageData`, so each test starts from a fresh install (signed out). Layout: `screens/`
+  holds screen objects (matchers + actions per screen), `util/` holds helpers, and tests are grouped
+  by feature (e.g. `onboarding/`). The app is started via its launcher intent (`AppLauncher`), not
+  `ActivityScenario`, because `StartUpActivity` finishes itself. Welcome/login view ids come
+  from the SDK (`com.mesibo.uihelper.R.id.*`).
+- androidx.test must be **1.7 / Espresso 3.7 or newer**: Espresso 3.6 crashes on Android 17
+  (`InputManager.getInstance` no longer exists).
 - **No Jetpack Compose**: the app's own screens are XML layouts (`res/layout`), and the rest are mesibo SDK screens.
 
 ## Build configuration
 
 - `app/build.gradle` applies a **remote script**, `https://cdn.mesibo.com/android/mesibo.gradle`. It supplies `compileSdk`/`minSdk`/`targetSdk`, `versionCode`/`versionName` and every `com.mesibo.api:*` version (`getMesiboProperty`, `getMesiboVersion`), so these values are not in the repo and can change without a commit.
 - `/code/android/java/buildscripts/mesibo.gradle` in the root `build.gradle` is for Mesibo's own team and is skipped when absent.
-- Source/target is Java 8 (lambdas are fine; no `var`, records, etc.).
+- Source/target is Java 17 (raised from 8 to silence JDK 21's obsolete-source warnings). D8 desugars
+  the language features; Java library APIs still depend on the device's API level (see `issues.md` #1).
 - `com.google.gms.google-services` must stay applied at the bottom of `app/build.gradle`. The FCM sender id comes from `app/google-services.json`.
 - `GOOGLE_MAP_KEY` in `AndroidManifest.xml` is a placeholder; the maps location picker needs a real key.
 
