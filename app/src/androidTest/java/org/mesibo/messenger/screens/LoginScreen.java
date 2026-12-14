@@ -35,6 +35,7 @@ public class LoginScreen {
     public static final String INVALID_PHONE = "Please enter a valid phone number";
 
     private final ViewInteraction title = onView(withId(com.mesibo.uihelper.R.id.title));
+    private final ViewInteraction countryField = onView(withId(com.mesibo.uihelper.R.id.country));
     private final ViewInteraction phoneLayout = onView(withId(com.mesibo.uihelper.R.id.phone_layout));
     private final ViewInteraction phoneField = onView(withId(com.mesibo.uihelper.R.id.phone));
     private final ViewInteraction codeLayout = onView(withId(com.mesibo.uihelper.R.id.code_layout));
@@ -59,6 +60,17 @@ public class LoginScreen {
 
     public LoginScreen tapContinue() {
         button.perform(click());
+        return this;
+    }
+
+    public CountryPickerDialog openCountryPicker() {
+        countryField.perform(click());
+        return new CountryPickerDialog().assertDisplayed();
+    }
+
+    /** The country field shows the dialing code, e.g. "+263". */
+    public LoginScreen assertCountryCode(int code) {
+        countryField.check(matches(withText("+" + code)));
         return this;
     }
 

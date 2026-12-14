@@ -66,6 +66,18 @@ $env:JAVA_HOME = "C:\Users\frank\.jdks\jbr-21.0.11"
   (`com.mesibo.uihelper.R.id.*`). Espresso-Intents (`IntentsRule`) checks launches and stubs
   `ACTION_VIEW` so no browser opens. Submitting a non-empty phone number calls the real backend,
   so login tests only use input the screen rejects on the device.
+  - `onData()` is used for the login country picker, the app's only AdapterView (a ListView in a
+    dialog). The Settings theme chooser is a bottom sheet of plain TextViews (`onView` +
+    `inRoot(isDialog())`).
+  - **Signed-in tests** (`signedin/`) use a test user created in the mesibo console (App ID
+    `org.mesibo.messenger`). Put its token in `local.properties` (not committed) as
+    `mesibo.testToken=<user token>`. `app/build.gradle` passes it as an instrumentation arg, and
+    `util/TestSession.signIn()` saves the token and starts mesibo the way `SampleAPI.parseResponse`
+    does. Without it those tests are skipped via `Assume`. Logout is only tested as far as its
+    confirmation dialog: confirming it would call the backend.
+  - Chat list rows are not tested: the SDK fills the list on its own background thread, which
+    Espresso doesn't wait for, so row lookups were flaky. Testing them would need an
+    IdlingResource or a bounded wait.
 - androidx.test must be **1.7 / Espresso 3.7 or newer**: Espresso 3.6 crashes on Android 17
   (`InputManager.getInstance` no longer exists).
 - **No Jetpack Compose**: the app's own screens are XML layouts (`res/layout`), and the rest are mesibo SDK screens.

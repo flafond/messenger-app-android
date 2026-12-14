@@ -24,6 +24,16 @@ android {
         // with the orchestrator: wipe app data before each test, so every test starts from a
         // fresh install (no saved token -> the app opens on the welcome screen)
         testInstrumentationRunnerArguments clearPackageData: 'true'
+        // signed-in tests: a mesibo test user made in the console (see CLAUDE.md, Tests). Kept in
+        // local.properties, which is not committed; without them those tests are skipped.
+        def testProps = new Properties()
+        def localProps = rootProject.file('local.properties')
+        if (localProps.exists())
+            localProps.withInputStream { testProps.load(it) }
+        ['mesiboToken': 'mesibo.testToken'].each { arg, key ->
+            if (testProps.getProperty(key))
+                testInstrumentationRunnerArgument arg, testProps.getProperty(key)
+        }
     }
 
     testOptions {
