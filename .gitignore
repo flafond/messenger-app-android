@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Local SDK path and machine-specific config
+local.properties
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+.navigation/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Signing keys
+*.jks
+*.keystore
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Claude Code per-user settings
+.claude/settings.local.json

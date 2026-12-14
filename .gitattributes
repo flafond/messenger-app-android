@@ -1,0 +1,21 @@
+# Store text as LF; check out with the OS's native line ending
+* text=auto
+
+# Scripts that need a fixed line ending on every OS
+gradlew      text eol=lf
+*.sh         text eol=lf
+*.bat        text eol=crlf
+*.cmd        text eol=crlf
+
+# Binary files: never convert
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.webp       binary
+*.ico        binary
+*.jar        binary
+*.jks        binary
+*.keystore   binary
+*.apk        binary
+*.aab        binary
