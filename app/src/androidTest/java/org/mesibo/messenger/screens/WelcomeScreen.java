@@ -17,12 +17,14 @@ import androidx.test.espresso.ViewInteraction;
  */
 public class WelcomeScreen {
 
-    // texts set by the app in UIManager.launchWelcome
+    // set by the app in UIManager.launchWelcome
     public static final String TITLE = "Messaging & Calls in your apps";
     public static final String GET_STARTED = "Get Started";
+    public static final String GITHUB_URL = "https://github.com/mesibo";
 
     private final ViewInteraction title = onView(withId(com.mesibo.uihelper.R.id.title));
     private final ViewInteraction getStartedButton = onView(withId(com.mesibo.uihelper.R.id.button));
+    private final ViewInteraction gitHubButton = onView(withId(com.mesibo.uihelper.R.id.github));
 
     public WelcomeScreen assertDisplayed() {
         title.check(matches(allOf(isDisplayed(), withText(TITLE))));
@@ -33,5 +35,11 @@ public class WelcomeScreen {
     public LoginScreen tapGetStarted() {
         getStartedButton.perform(click());
         return new LoginScreen();
+    }
+
+    /** Opens GITHUB_URL in a browser; stub ACTION_VIEW with Espresso-Intents in tests. */
+    public WelcomeScreen tapGitHub() {
+        gitHubButton.perform(click());
+        return this;
     }
 }

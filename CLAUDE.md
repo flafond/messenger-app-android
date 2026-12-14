@@ -61,8 +61,11 @@ $env:JAVA_HOME = "C:\Users\frank\.jdks\jbr-21.0.11"
   `clearPackageData`, so each test starts from a fresh install (signed out). Layout: `screens/`
   holds screen objects (matchers + actions per screen), `util/` holds helpers, and tests are grouped
   by feature (e.g. `onboarding/`). The app is started via its launcher intent (`AppLauncher`), not
-  `ActivityScenario`, because `StartUpActivity` finishes itself. Welcome/login view ids come
-  from the SDK (`com.mesibo.uihelper.R.id.*`).
+  `ActivityScenario`, because `StartUpActivity` finishes itself (`AppLauncher.launchToLogin()`
+  skips the welcome screen via `SKIPTOUR`). Welcome/login view ids come from the SDK
+  (`com.mesibo.uihelper.R.id.*`). Espresso-Intents (`IntentsRule`) checks launches and stubs
+  `ACTION_VIEW` so no browser opens. Submitting a non-empty phone number calls the real backend,
+  so login tests only use input the screen rejects on the device.
 - androidx.test must be **1.7 / Espresso 3.7 or newer**: Espresso 3.6 crashes on Android 17
   (`InputManager.getInstance` no longer exists).
 - **No Jetpack Compose**: the app's own screens are XML layouts (`res/layout`), and the rest are mesibo SDK screens.
